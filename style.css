@@ -1,0 +1,977 @@
+:root {
+    --bg-color: #fefcf0;
+    --primary-color: #fdf6cd;
+    --primary-dark: #f9eb9d;
+    --accent-color: #f5df7a;
+    --text-color: #5d5740;
+    --text-light: #8e8770;
+    --white: #ffffff;
+    --shadow: 0 4px 12px rgba(93, 87, 64, 0.08);
+    --radius: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+}
+
+/* 헤더 스타일 */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    border-bottom: 2px dashed var(--primary-dark);
+    padding-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+h1 {
+    font-size: 1.8rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+h1 i {
+    color: var(--accent-color);
+}
+
+/* 뷰 전환 탭 및 모드 전환 */
+.controls-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.view-tabs, .mode-tabs {
+    display: flex;
+    gap: 0.3rem;
+    background: var(--bg-color);
+    padding: 0.3rem;
+    border-radius: 30px;
+    border: 1px solid var(--primary-dark);
+}
+
+.tab-btn {
+    border: none;
+    background: transparent;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.tab-btn.active {
+    background: var(--accent-color);
+    color: var(--text-color);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* 데이터 연동 (엑셀) 섹션 */
+.excel-section {
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    border: 1px dashed var(--primary-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.excel-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.excel-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.excel-btn {
+    background: var(--white);
+    border: 1px solid var(--primary-dark);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-color);
+    transition: all 0.2s;
+}
+
+.excel-btn:hover {
+    background: var(--primary-color);
+    border-color: var(--accent-color);
+}
+
+.date-picker-group {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+}
+
+.date-picker-group input {
+    padding: 0.3rem;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    outline: none;
+}
+
+/* 캘린더 네비게이션 */
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.nav-btn {
+    background: var(--primary-color);
+    border: none;
+    color: var(--text-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.nav-btn:hover {
+    background: var(--primary-dark);
+}
+
+.current-period {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+/* 메인 레이아웃 (그리드) */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 768px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 캘린더/리스트 컨테이너 */
+.calendar-container {
+    background: var(--bg-color);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    border: 1px solid var(--primary-dark);
+    min-height: 400px;
+}
+
+/* [달력] 한달 뷰 달력 그리드 */
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.weekday {
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    padding-bottom: 0.5rem;
+}
+
+.day-cell {
+    background: var(--white);
+    aspect-ratio: 1;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.day-cell:hover {
+    border-color: var(--accent-color);
+    background: var(--primary-color);
+}
+
+.day-cell.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    font-weight: bold;
+}
+
+.day-cell.other-month {
+    opacity: 0.3;
+}
+
+.day-num {
+    font-size: 0.85rem;
+}
+
+.todo-dot-container {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-height: 12px;
+    overflow: hidden;
+}
+
+.todo-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--text-light);
+    border-radius: 50%;
+}
+
+.todo-dot.completed {
+    background: #a8dadc;
+}
+
+/* [달력] 일주일 뷰 주간 카드 리스트 */
+.week-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.week-row {
+    display: flex;
+    align-items: center;
+    background: var(--white);
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.week-row:hover {
+    border-color: var(--primary-dark);
+}
+
+.week-row.active {
+    background: var(--primary-color);
+    border-color: var(--accent-color);
+}
+
+.week-date {
+    width: 90px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.week-todo-preview {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    padding-left: 1rem;
+}
+
+/* [표 형식 뷰] 디자인 */
+.table-view-container {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-view-container th, .table-view-container td {
+    padding: 0.75rem;
+    text-align: left;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--bg-color);
+}
+
+.table-view-container th {
+    background: var(--primary-dark);
+    color: var(--text-color);
+    font-weight: bold;
+}
+
+.table-view-container tr:hover {
+    background: var(--bg-color);
+}
+
+.table-view-container tr.clickable-row {
+    cursor: pointer;
+}
+
+.table-view-container tr.clickable-row.active-row {
+    background: var(--primary-color);
+    font-weight: bold;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+.badge.remain { background: var(--accent-color); color: var(--text-color); }
+.badge.done { background: #e0f2f1; color: #00796b; }
+.badge.none { background: #f5f5f5; color: #9e9e9e; }
+
+/* 투두 섹션 스타일 */
+.todo-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.selected-date-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 투두 입력 폼 */
+.todo-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.todo-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--primary-dark);
+    border-radius: 10px;
+    outline: none;
+    font-size: 0.95rem;
+    background: var(--bg-color);
+    transition: border-color 0.2s;
+}
+
+.todo-input:focus {
+    border-color: var(--accent-color);
+}
+
+.add-btn {
+    background: var(--accent-color);
+    border: none;
+    color: var(--text-color);
+    padding: 0 1.2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.add-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* 투두 리스트 아이템 */
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-color);
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.todo-content {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
+    flex: 1;
+    user-select: none;
+}
+
+.todo-checkbox {
+    color: var(--primary-dark);
+    font-size: 1.2rem;
+    transition: color 0.2s;
+}
+
+.todo-item.completed .todo-checkbox {
+    color: var(--text-light);
+}
+
+.todo-text {
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    word-break: break-all;
+}
+
+.todo-item.completed .todo-text {
+    text-decoration: line-through;
+    color: var(--text-light);
+    opacity: 0.7;
+}
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    color: #e63946;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    padding: 0.2rem;
+}
+
+.todo-item:hover .delete-btn {
+    opacity: 0.7;
+}
+
+.delete-btn:hover {
+    opacity: 1 !important;
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-top: 2rem;
+}
+
+#excelUpload {
+    display: none;
+}
+/* 서울 날씨 및 미세먼지 체크 기능 */
+.weather-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.weather-updated {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.weather-notice {
+    background: var(--bg-color);
+    border: 1px dashed var(--primary-dark);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-color);
+    line-height: 1.5;
+}
+
+.weather-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 850px) {
+    .weather-layout { grid-template-columns: 1fr; }
+}
+
+.seoul-map-card,
+.weather-detail-card {
+    background: var(--bg-color);
+    border: 1px solid var(--primary-dark);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: var(--shadow);
+}
+
+.seoul-map {
+    position: relative;
+    min-height: 430px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #eef3ec;
+}
+
+.seoul-map-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.seoul-map-bg path:first-child {
+    fill: rgba(245, 223, 122, 0.28);
+    stroke: rgba(93, 87, 64, 0.22);
+    stroke-width: 0.8;
+}
+
+.seoul-map-bg .han-river {
+    fill: none;
+    stroke: rgba(168, 218, 220, 0.95);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.weather-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 48px;
+    min-height: 38px;
+    border: 2px solid var(--white);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.72rem;
+    color: var(--text-color);
+    box-shadow: 0 4px 10px rgba(93, 87, 64, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.weather-marker:hover,
+.weather-marker.active {
+    transform: translate(-50%, -50%) scale(1.12);
+    box-shadow: 0 8px 16px rgba(93, 87, 64, 0.18);
+    z-index: 3;
+}
+
+.weather-marker span { font-weight: 700; line-height: 1; }
+.weather-marker strong { font-size: 0.85rem; }
+.weather-marker.good { background: #dff7e8; }
+.weather-marker.moderate { background: #fff0b8; }
+.weather-marker.unhealthy { background: #ffd8d8; }
+.weather-marker.unknown { background: #f5f5f5; }
+
+.weather-legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 0.3rem;
+}
+.legend-dot.good { background: #8fd6a8; }
+.legend-dot.moderate { background: #f5df7a; }
+.legend-dot.unhealthy { background: #ff9b9b; }
+
+.weather-detail-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.2rem;
+}
+
+.weather-detail-head h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.weather-detail-head p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.weather-temp {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.weather-stat-list {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.weather-stat-list div {
+    background: var(--white);
+    border: 1px solid var(--primary-dark);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.weather-stat-list span {
+    color: var(--text-light);
+    font-size: 0.88rem;
+}
+
+.weather-stat-list strong {
+    text-align: right;
+}
+
+.aqi-text.good { color: #2a9d58; }
+.aqi-text.moderate { color: #b8860b; }
+.aqi-text.unhealthy { color: #d62828; }
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.8rem;
+}
+
+.weather-mini-card {
+    background: var(--bg-color);
+    border: 1px solid var(--primary-dark);
+    border-radius: 14px;
+    padding: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    display: grid;
+    gap: 0.25rem;
+    color: var(--text-color);
+    transition: all 0.15s;
+}
+
+.weather-mini-card:hover,
+.weather-mini-card.active {
+    background: var(--primary-color);
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+}
+
+.weather-mini-card .weather-place {
+    font-weight: 800;
+}
+
+.weather-mini-card strong {
+    font-size: 1.15rem;
+}
+
+.weather-mini-card span:not(.weather-place) {
+    color: var(--text-light);
+    font-size: 0.83rem;
+}
+
+.aqi-pill {
+    justify-self: start;
+    font-style: normal;
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.aqi-pill.good { background: #dff7e8; color: #2a9d58; }
+.aqi-pill.moderate { background: #fff0b8; color: #8a6b00; }
+.aqi-pill.unhealthy { background: #ffd8d8; color: #d62828; }
+.aqi-pill.unknown { background: #f5f5f5; color: var(--text-light); }
+
+#seoulMap {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+}
+
+.weather-marker-fallback {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.weather-marker-fallback .weather-marker {
+    pointer-events: auto;
+}
+
+
+/* 한국수출입은행 환율 계산기 기능 */
+.exchange-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 850px) {
+    .exchange-layout { grid-template-columns: 1fr; }
+}
+
+.exchange-card {
+    background: var(--bg-color);
+    border: 1px solid var(--primary-dark);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    box-shadow: var(--shadow);
+}
+
+.exchange-card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.exchange-label {
+    display: block;
+    margin: 0.75rem 0 0.35rem;
+    color: var(--text-light);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.exchange-input {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 2px solid var(--primary-dark);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text-color);
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.exchange-input:focus {
+    border-color: var(--accent-color);
+}
+
+.exchange-key-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+@media (max-width: 640px) {
+    .exchange-key-row { grid-template-columns: 1fr; }
+}
+
+.exchange-date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+@media (max-width: 640px) {
+    .exchange-date-grid { grid-template-columns: 1fr; }
+}
+
+.exchange-help,
+.exchange-status {
+    color: var(--text-light);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin-top: 0.8rem;
+}
+
+.exchange-wide-btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+}
+
+.exchange-result-box {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.exchange-result-card {
+    background: var(--white);
+    border: 1px solid var(--primary-dark);
+    border-radius: 14px;
+    padding: 1rem;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.exchange-result-card.highlight {
+    background: var(--primary-color);
+    border-color: var(--accent-color);
+}
+
+.exchange-result-card span {
+    color: var(--text-light);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.exchange-result-card strong {
+    font-size: 1.45rem;
+}
+
+.exchange-result-card em {
+    color: var(--text-light);
+    font-size: 0.88rem;
+    font-style: normal;
+}
+
+.exchange-table-card {
+    margin-bottom: 0;
+}
+
+.exchange-table-wrap {
+    overflow-x: auto;
+}
+
+.exchange-table td,
+.exchange-table th {
+    white-space: nowrap;
+}
+
+.exchange-up { color: #d62828; font-weight: 800; }
+.exchange-down { color: #2a9d58; font-weight: 800; }
+
+/* OpenStreetMap 구청 좌표 기반 지도 보강 */
+.weather-leaflet-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.weather-marker-fallback.leaflet-active {
+    display: none;
+}
+
+.weather-leaflet-icon {
+    background: transparent;
+    border: none;
+}
+
+.weather-leaflet-marker {
+    min-width: 54px;
+    min-height: 42px;
+    border: 2px solid var(--white);
+    border-radius: 14px 14px 14px 4px;
+    color: var(--text-color);
+    box-shadow: 0 5px 13px rgba(93, 87, 64, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    transform: rotate(-3deg);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.weather-leaflet-icon.active .weather-leaflet-marker,
+.weather-leaflet-marker:hover {
+    transform: rotate(-3deg) scale(1.13);
+    box-shadow: 0 9px 18px rgba(93, 87, 64, 0.28);
+}
+
+.weather-leaflet-marker span {
+    font-weight: 800;
+    line-height: 1;
+}
+
+.weather-leaflet-marker strong {
+    font-size: 0.88rem;
+}
+
+.weather-leaflet-marker.good { background: #dff7e8; }
+.weather-leaflet-marker.moderate { background: #fff0b8; }
+.weather-leaflet-marker.unhealthy { background: #ffd8d8; }
+.weather-leaflet-marker.unknown { background: #f5f5f5; }
+
+.weather-map-popup {
+    color: var(--text-color);
+    min-width: 160px;
+}
+
+.weather-map-popup strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+}
+
+.weather-map-popup p {
+    color: var(--text-light);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    margin: 0 0 0.35rem;
+}
+
+.weather-map-popup ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+    font-size: 0.84rem;
+}
+
+.leaflet-container {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+}

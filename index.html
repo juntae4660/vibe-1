@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파스텔 멀티 플래너 (Todo & Note)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 필기 앱 전용으로 추가 확장되는 미세 스타일 조정 (style.css 수정 없이 연동) */
+        .app-main-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-dark);
+            padding-bottom: 0.5rem;
+        }
+        .app-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 12px 12px 0 0;
+            transition: all 0.2s;
+        }
+        .app-tab-btn.active {
+            background: var(--primary-color);
+            color: var(--text-color);
+            box-shadow: 0 -2px 6px rgba(0,0,0,0.02);
+        }
+        .app-section {
+            display: none;
+        }
+        .app-section.active {
+            display: block;
+        }
+        /* 노트 레이아웃 */
+        .note-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+            min-height: 450px;
+        }
+        @media (max-width: 768px) { .note-layout { grid-template-columns: 1fr; } }
+        .note-sidebar {
+            background: var(--bg-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            border: 1px solid var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .note-list-container {
+            list-style: none;
+            overflow-y: auto;
+            max-height: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .note-list-item {
+            background: var(--white);
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .note-list-item:hover { border-color: var(--primary-dark); }
+        .note-list-item.active { background: var(--primary-color); border-color: var(--accent-color); font-weight: bold; }
+        .note-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            overflow: hidden;
+            flex: 1;
+        }
+        .note-item-title {
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .note-item-date { font-size: 0.75rem; color: var(--text-light); }
+        .note-editor {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .note-editor-title {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--primary-dark);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            outline: none;
+            background: var(--bg-color);
+        }
+        .note-editor-title:focus, .note-editor-body:focus { border-color: var(--accent-color); }
+        .note-editor-body {
+            width: 100%;
+            flex: 1;
+            min-height: 250px;
+            padding: 1rem;
+            border: 2px solid var(--primary-dark);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            background: var(--bg-color);
+            line-height: 1.5;
+        }
+        .note-editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="app-main-tabs">
+        <button class="app-tab-btn active" id="tabTodoBtn" onclick="switchMainApp('todo')"><i class="fa-regular fa-calendar-check"></i> 투두 리스트</button>
+        <button class="app-tab-btn" id="tabNoteBtn" onclick="switchMainApp('note')"><i class="fa-solid fa-book-open"></i> 수업 필기노트</button>
+        <button class="app-tab-btn" id="tabWeatherBtn" onclick="switchMainApp('weather')"><i class="fa-solid fa-cloud-sun"></i> 서울 날씨·미세먼지</button>
+        <button class="app-tab-btn" id="tabExchangeBtn" onclick="switchMainApp('exchange')"><i class="fa-solid fa-won-sign"></i> 환율 계산기</button>
+    </div>
+
+    <div id="todoAppSection" class="app-section active">
+        <header>
+            <h1><i class="fa-regular fa-calendar-check"></i> Pastel Todo</h1>
+            <div class="controls-group">
+                <div class="mode-tabs">
+                    <button class="tab-btn active" id="modeCalBtn" onclick="switchMode('calendar')"><i class="fa-regular fa-calendar"></i> 기본 뷰</button>
+                    <button class="tab-btn" id="modeTableBtn" onclick="switchMode('table')"><i class="fa-solid fa-list-check"></i> 표 형식</button>
+                </div>
+                <div class="view-tabs">
+                    <button class="tab-btn active" id="viewMonthBtn" onclick="switchView('month')">한달 뷰</button>
+                    <button class="tab-btn" id="viewWeekBtn" onclick="switchView('week')">일주일 뷰</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="excel-section">
+            <div class="excel-title"><i class="fa-regular fa-file-excel"></i> 엑셀 데이터 연동</div>
+            <div class="excel-actions">
+                <div class="date-picker-group">
+                    <input type="date" id="exportStart">
+                    <span>~</span>
+                    <input type="date" id="exportEnd">
+                </div>
+                <button class="excel-btn" onclick="exportToExcel()"><i class="fa-solid fa-download"></i> 엑셀 다운로드</button>
+                <label for="excelUpload" class="excel-btn">
+                    <i class="fa-solid fa-upload"></i> 엑셀 파일 업로드
+                </label>
+                <input type="file" id="excelUpload" accept=".xlsx, .xls" onchange="importFromExcel(event)">
+            </div>
+        </div>
+
+        <div class="calendar-nav">
+            <button class="nav-btn" onclick="changePeriod(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <span class="current-period" id="currentPeriodLabel"></span>
+            <button class="nav-btn" onclick="changePeriod(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div class="main-layout">
+            <div class="calendar-container" id="calendarContainer"></div>
+            <div class="todo-section">
+                <div class="selected-date-title" id="selectedDateTitle">
+                    <i class="fa-regular fa-star"></i> 할 일 목록
+                </div>
+                <form class="todo-form" id="todoForm" onsubmit="addTodo(event)">
+                    <input type="text" class="todo-input" id="todoInput" placeholder="오늘 할 일을 입력하세요..." required autocomplete="off">
+                    <button type="submit" class="add-btn">추가</button>
+                </form>
+                <ul class="todo-list" id="todoList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="noteAppSection" class="app-section">
+        <header>
+            <h1><i class="fa-solid fa-book"></i> 수업 필기노트</h1>
+        </header>
+
+        <div class="note-layout">
+            <div class="note-sidebar">
+                <button class="add-btn" style="padding: 0.6rem; width: 100%;" onclick="createNewNote()">
+                    <i class="fa-solid fa-plus"></i> 새 노트 작성
+                </button>
+                <ul class="note-list-container" id="noteListContainer">
+                    </ul>
+            </div>
+
+            <div class="note-editor" id="noteEditorArea">
+                <input type="text" id="noteTitleInput" class="note-editor-title" placeholder="수업 명 및 노트 제목을 입력하세요...">
+                <textarea id="noteBodyInput" class="note-editor-body" placeholder="수업 내용 및 필기 항목을 자유롭게 적어보세요..."></textarea>
+                <div class="note-editor-actions">
+                    <button class="excel-btn" style="color: #e63946;" onclick="deleteCurrentNote()"><i class="fa-regular fa-trash-can"></i> 삭제</button>
+                    <button class="add-btn" style="padding: 0.5rem 1.5rem;" onclick="saveNoteData()">저장하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="weatherAppSection" class="app-section">
+        <header>
+            <h1><i class="fa-solid fa-cloud-sun"></i> 서울 날씨·미세먼지</h1>
+            <div class="weather-header-actions">
+                <span class="weather-updated" id="weatherUpdatedText">아직 갱신 전</span>
+                <button class="excel-btn" onclick="refreshWeatherData(true)"><i class="fa-solid fa-rotate"></i> 지금 갱신</button>
+            </div>
+        </header>
+
+        <div class="weather-notice">
+            <i class="fa-solid fa-circle-info"></i> Open-Meteo 날씨/대기질 API와 OpenStreetMap 지도를 이용해 서울 25개 구청 GPS 좌표 기준으로 기온, 날씨, PM10, PM2.5, AQI를 표시합니다. 데이터는 5분마다 자동 갱신됩니다.
+        </div>
+
+        <div class="weather-layout">
+            <div class="seoul-map-card">
+                <div class="seoul-map" id="seoulMap" aria-label="서울시 구별 날씨 및 미세먼지 OpenStreetMap 지도">
+                    <div id="weatherLeafletMap" class="weather-leaflet-map"></div>
+                    <div id="weatherMarkers" class="weather-marker-fallback" aria-hidden="true"></div>
+                </div>
+                <div class="weather-legend">
+                    <span><b class="legend-dot good"></b> 좋음</span>
+                    <span><b class="legend-dot moderate"></b> 보통</span>
+                    <span><b class="legend-dot unhealthy"></b> 나쁨 이상</span>
+                </div>
+            </div>
+
+            <div class="weather-detail-card" id="weatherDetailCard">
+                <div class="empty-message">지도에서 동네를 선택하면 상세 정보가 표시됩니다.</div>
+            </div>
+        </div>
+
+        <div class="weather-grid" id="weatherGrid"></div>
+    </div>
+
+    <div id="exchangeAppSection" class="app-section">
+        <header>
+            <h1><i class="fa-solid fa-won-sign"></i> 환율 계산기</h1>
+            <div class="weather-header-actions">
+                <span class="weather-updated" id="exchangeKeyStatus">API KEY 미저장</span>
+                <button class="excel-btn" onclick="loadExchangeRates()"><i class="fa-solid fa-rotate"></i> 환율 조회</button>
+            </div>
+        </header>
+
+        <div class="weather-notice">
+            <i class="fa-solid fa-circle-info"></i> 한국수출입은행 현재환율 API를 사용합니다. API KEY는 사용자가 직접 입력하며, USD/JPY/CNY/EUR의 날짜별 KRW 환율을 비교 계산합니다.
+        </div>
+
+        <div class="exchange-layout">
+            <div class="exchange-card">
+                <h2>API KEY 및 날짜 설정</h2>
+                <label class="exchange-label" for="exchangeApiKey">한국수출입은행 API KEY</label>
+                <div class="exchange-key-row">
+                    <input type="password" id="exchangeApiKey" class="exchange-input" placeholder="발급받은 API KEY를 입력하세요">
+                    <button class="excel-btn" onclick="saveExchangeApiKey()">저장</button>
+                    <button class="excel-btn" onclick="clearExchangeApiKey()">삭제</button>
+                </div>
+                <div class="exchange-date-grid">
+                    <div>
+                        <label class="exchange-label" for="exchangeDateA">비교 날짜 A</label>
+                        <input type="date" id="exchangeDateA" class="exchange-input">
+                    </div>
+                    <div>
+                        <label class="exchange-label" for="exchangeDateB">비교 날짜 B</label>
+                        <input type="date" id="exchangeDateB" class="exchange-input">
+                    </div>
+                </div>
+                <p class="exchange-help">주말/공휴일 또는 고시 전 날짜는 데이터가 없을 수 있습니다. 한국수출입은행 고시 기준 환율인 매매기준율로 계산합니다.</p>
+                <button class="add-btn exchange-wide-btn" onclick="loadExchangeRates()">선택 날짜 환율 불러오기</button>
+                <div class="exchange-status" id="exchangeLoadStatus">환율 조회 전입니다.</div>
+            </div>
+
+            <div class="exchange-card">
+                <h2>환율 계산</h2>
+                <label class="exchange-label" for="exchangeAmount">금액</label>
+                <input type="number" id="exchangeAmount" class="exchange-input" min="0" step="0.01" value="100000" oninput="calculateExchange()">
+                <div class="exchange-date-grid">
+                    <div>
+                        <label class="exchange-label" for="exchangeFromCurrency">보내는 통화</label>
+                        <select id="exchangeFromCurrency" class="exchange-input" onchange="calculateExchange()">
+                            <option value="KRW">KRW 원화</option>
+                            <option value="USD">USD 달러</option>
+                            <option value="JPY">JPY 엔화</option>
+                            <option value="CNY">CNY/CNH 위안화</option>
+                            <option value="EUR">EUR 유로</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="exchange-label" for="exchangeToCurrency">받는 통화</label>
+                        <select id="exchangeToCurrency" class="exchange-input" onchange="calculateExchange()">
+                            <option value="USD">USD 달러</option>
+                            <option value="KRW">KRW 원화</option>
+                            <option value="JPY">JPY 엔화</option>
+                            <option value="CNY">CNY/CNH 위안화</option>
+                            <option value="EUR">EUR 유로</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="exchange-result-box" id="exchangeResultBox">
+                    <div class="empty-message">먼저 API KEY와 날짜를 입력한 뒤 환율 조회를 눌러주세요.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exchange-card exchange-table-card">
+            <h2>날짜별 KRW 기준 환율 비교</h2>
+            <div class="exchange-table-wrap">
+                <table class="table-view-container exchange-table">
+                    <thead>
+                        <tr>
+                            <th>통화</th>
+                            <th>날짜 A</th>
+                            <th>날짜 B</th>
+                            <th>차이</th>
+                            <th>변동률</th>
+                        </tr>
+                    </thead>
+                    <tbody id="exchangeRateTableBody">
+                        <tr><td colspan="5">환율 조회 후 날짜별 비교표가 표시됩니다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function switchMainApp(appName) {
+        document.getElementById('todoAppSection').classList.toggle('active', appName === 'todo');
+        document.getElementById('noteAppSection').classList.toggle('active', appName === 'note');
+        document.getElementById('weatherAppSection').classList.toggle('active', appName === 'weather');
+        document.getElementById('exchangeAppSection').classList.toggle('active', appName === 'exchange');
+        document.getElementById('tabTodoBtn').classList.toggle('active', appName === 'todo');
+        document.getElementById('tabNoteBtn').classList.toggle('active', appName === 'note');
+        document.getElementById('tabWeatherBtn').classList.toggle('active', appName === 'weather');
+        document.getElementById('tabExchangeBtn').classList.toggle('active', appName === 'exchange');
+        
+        // 탭 전환 시 필요한 최신 상태 렌더 호출
+        if(appName === 'note' && typeof renderNoteList === 'function') {
+            renderNoteList();
+        }
+        if(appName === 'weather' && typeof initWeatherApp === 'function') {
+            initWeatherApp();
+        }
+        if(appName === 'exchange' && typeof initExchangeApp === 'function') {
+            initExchangeApp();
+        }
+    }
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+<script src="note.js"></script>
+<script src="weather.js"></script>
+<script src="exchange.js"></script>
+</body>
+</html>
